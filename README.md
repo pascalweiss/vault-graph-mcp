@@ -1,0 +1,286 @@
+# Vault Graph MCP Server
+
+An MCP (Model Context Protocol) server for Obsidian vault graph navigation and ranking. Provides AI agents with structured access to your knowledge graph.
+
+## Features
+
+- **Graph Navigation**: Traverse links between notes
+- **Ranked Recommendations**: Get relevant note suggestions based on shared neighbors, in-degree, and tag overlap
+- **Hub Discovery**: Find central concepts in your vault
+- **2-Hop Related**: Discover notes connected through intermediate links
+- **Search**: Find notes by title or tags
+- **Loki-Compatible Logging**: Structured JSON logs for observability
+
+## Installation
+
+```bash
+npm install
+npm run build
+```
+
+## Usage
+
+### With Claude Desktop
+
+Add to your Claude Desktop configuration (`~/Library/Application Support/Claude/claude_desktop_config.json`):
+
+```json
+{
+  "mcpServers": {
+    "vault-graph": {
+      "command": "node",
+      "args": ["/path/to/vault-graph-mcp/dist/index.js"],
+      "env": {
+        "VAULT_PATH": "/path/to/your/obsidian/vault"
+      }
+    }
+  }
+}
+```
+
+### Standalone
+
+```bash
+VAULT_PATH=/path/to/vault npm start
+```
+
+### Development
+
+```bash
+VAULT_PATH=./test/vault npm run dev
+```
+
+## Configuration
+
+| Environment Variable | Description | Default |
+|---------------------|-------------|---------|
+| `VAULT_PATH` | Path to Obsidian vault (required) | - |
+| `VAULT_GRAPH_INCLUDE_GLOBS` | Comma-separated include patterns | `**/*.md` |
+| `VAULT_GRAPH_EXCLUDE_GLOBS` | Comma-separated exclude patterns | `.obsidian/**,.trash/**` |
+| `VAULT_GRAPH_CACHE_DIR` | Cache directory (relative to vault) | `.mcp-cache` |
+| `VAULT_GRAPH_LOG_LEVEL` | Log level: debug, info, warn, error | `info` |
+| `VAULT_GRAPH_JSON_LOGS` | Output JSON logs (for Loki) | `true` |
+
+## MCP Tools
+
+### `graph_build_index`
+
+Rebuild the vault graph index.
+
+```json
+{
+  "force": true  // Force rebuild even if cache is valid
+}
+```
+
+### `graph_get_neighbors`
+
+Get all neighbors (linked notes) for a node.
+
+```json
+{
+  "node": "DevOps/GitOps.md",
+  "direction": "out"  // "in", "out", or "both"
+}
+```
+
+### `graph_get_neighbors_ranked`
+
+Get neighbors ranked by relevance with explanations.
+
+```json
+{
+  "node": "DevOps/GitOps.md",
+  "direction": "out",
+  "limit": 10,
+  "weights": {
+    "commonNeighbors": 0.55,
+    "degree": 0.35,
+    "tagOverlap": 0.10
+  }
+}
+```
+
+**Response:**
+```json
+{
+  "node": "DevOps/GitOps.md",
+  "direction": "out",
+  "results": [
+    {
+      "id": "DevOps/FluxCD.md",
+      "title": "FluxCD",
+      "score": 0.72,
+      "reasons": [
+        "3 shared neighbors",
+        "high in-degree (5)",
+        "tag overlap: devops, gitops"
+      ]
+    }
+  ],
+  "count": 5
+}
+```
+
+### `graph_related`
+
+Find related notes that are 2 hops away (not directly linked).
+
+```json
+{
+  "node": "DevOps/GitOps.md",
+  "limit": 10,
+  "direction": "out"
+}
+```
+
+### `graph_hubs`
+
+Find the most connected notes (central concepts).
+
+```json
+{
+  "limit": 10,
+  "mode": "in"  // "in" (most referenced), "out" (most linking), "both"
+}
+```
+
+### `graph_search`
+
+Search for notes by title or tags.
+
+```json
+{
+  "query": "kubernetes",
+  "limit": 20,
+  "searchIn": ["title", "tags"]
+}
+```
+
+### `graph_get_node`
+
+Get detailed information about a specific node.
+
+```json
+{
+  "node": "DevOps/GitOps.md"
+}
+```
+
+## MCP Resources
+
+### `vault://node/{id}`
+
+Get information about a specific node.
+
+### `vault://graph`
+
+Get the full vault graph (paginated). Supports query parameters:
+- `page`: Page number (default: 1)
+- `pageSize`: Results per page (default: 100)
+
+### `vault://stats`
+
+Get vault statistics: node count, edge count, top hubs, etc.
+
+### `vault://metrics`
+
+Get server performance metrics (Loki-compatible).
+
+## Ranking Algorithm
+
+The ranking engine uses a weighted combination of three factors:
+
+| Factor | Weight | Description |
+|--------|--------|-------------|
+| Common Neighbors | 0.55 | Nodes that share connections tend to be thematically related |
+| In-Degree | 0.35 | Highly referenced nodes are important concepts |
+| Tag Overlap | 0.10 | Shared tags indicate semantic similarity |
+
+**Score Formula:**
+```
+score = 0.55 * commonNeighborsNorm + 0.35 * degreeNorm + 0.10 * tagJaccard
+```
+
+All components are normalized to [0, 1].
+
+## Logging
+
+Logs are output in JSON format for Loki compatibility:
+
+```json
+{
+  "timestamp": "2024-01-15T10:30:00.000Z",
+  "level": "info",
+  "component": "graph.builder",
+  "event": "build_complete",
+  "vault": "/path/to/vault",
+  "nodeCount": 842,
+  "edgeCount": 3421,
+  "duration_ms": 312
+}
+```
+
+### Loki Integration
+
+Ship logs to Loki via:
+- **Promtail**: Tail stdout logs
+- **Docker logging driver**: Configure JSON logging
+
+Recommended labels:
+- `app=vault-graph-mcp`
+- `component={component}`
+
+## Performance
+
+| Operation | Target | Typical |
+|-----------|--------|---------|
+| Full index (1k files) | < 1s | ~300ms |
+| Ranked neighbors | < 50ms | ~5ms |
+| Related (2-hop) | < 150ms | ~15ms |
+
+## Development
+
+```bash
+# Install dependencies
+npm install
+
+# Run tests
+npm test
+
+# Run tests in watch mode
+npm run test:watch
+
+# Build
+npm run build
+
+# Lint
+npm run lint
+
+# Type check
+npm run typecheck
+```
+
+## Project Structure
+
+```
+vault-graph-mcp/
+├── src/
+│   ├── index.ts              # Entry point
+│   ├── types.ts              # Type definitions
+│   ├── config.ts             # Configuration loader
+│   ├── scanner/              # Vault file scanner
+│   ├── parser/               # Markdown parser
+│   ├── graph/                # Graph index & cache
+│   ├── ranking/              # Ranking engine
+│   ├── server/               # MCP server & handlers
+│   └── logger/               # Logging & metrics
+├── test/
+│   ├── vault/                # Test vault
+│   └── *.test.ts             # Test files
+└── dist/                     # Compiled output
+```
+
+## License
+
+MIT

@@ -1,0 +1,395 @@
+{
+  "version": 1,
+  "builtAt": 1770582119600,
+  "vaultPath": "/Users/pweiss/dev/vault-graph-mcp/test/vault",
+  "nodes": [
+    {
+      "id": "index.md",
+      "title": "index",
+      "tags": [
+        "hub",
+        "navigation",
+        "index"
+      ],
+      "mtime": 1770579664965.1853
+    },
+    {
+      "id": "broken-links.md",
+      "title": "broken-links",
+      "tags": [
+        "test",
+        "broken",
+        "broken-links"
+      ],
+      "mtime": 1770579698153.0518
+    },
+    {
+      "id": "Programming/TypeScript.md",
+      "title": "TypeScript",
+      "tags": [
+        "programming",
+        "typescript",
+        "javascript",
+        "web",
+        "typed"
+      ],
+      "mtime": 1770579683630.072
+    },
+    {
+      "id": "Programming/Patterns.md",
+      "title": "Patterns",
+      "tags": [
+        "programming",
+        "patterns",
+        "architecture"
+      ],
+      "mtime": 1770579687900.659
+    },
+    {
+      "id": "Programming/JavaScript.md",
+      "title": "JavaScript",
+      "tags": [
+        "programming",
+        "javascript",
+        "web"
+      ],
+      "mtime": 1770579685852.6294
+    },
+    {
+      "id": "Orphans/Isolated.md",
+      "title": "Isolated",
+      "tags": [
+        "orphan",
+        "isolated"
+      ],
+      "mtime": 1770579695310.3018
+    },
+    {
+      "id": "Notes/Ideas.md",
+      "title": "Ideas",
+      "tags": [
+        "notes",
+        "ideas",
+        "brainstorm"
+      ],
+      "mtime": 1770579690283.0334
+    },
+    {
+      "id": "DevOps/Kubernetes.md",
+      "title": "Kubernetes",
+      "tags": [
+        "devops",
+        "kubernetes",
+        "containers",
+        "orchestration",
+        "k8s",
+        "cloud-native"
+      ],
+      "mtime": 1770579678379.219
+    },
+    {
+      "id": "DevOps/GitOps.md",
+      "title": "GitOps",
+      "tags": [
+        "devops",
+        "gitops",
+        "automation"
+      ],
+      "mtime": 1770579669145.8533
+    },
+    {
+      "id": "DevOps/FluxCD.md",
+      "title": "FluxCD",
+      "tags": [
+        "devops",
+        "kubernetes",
+        "gitops",
+        "flux",
+        "cncf"
+      ],
+      "mtime": 1770579672570.9973
+    },
+    {
+      "id": "DevOps/ArgoCD.md",
+      "title": "ArgoCD",
+      "tags": [
+        "devops",
+        "kubernetes",
+        "gitops",
+        "argo",
+        "cncf"
+      ],
+      "mtime": 1770579674975.081
+    },
+    {
+      "id": "Notes/Daily/2024-01-15.md",
+      "title": "2024-01-15",
+      "tags": [
+        "daily",
+        "journal",
+        "work"
+      ],
+      "mtime": 1770579694023.7593
+    }
+  ],
+  "edges": [
+    {
+      "from": "index.md",
+      "to": "DevOps/GitOps.md",
+      "type": "wikilink",
+      "broken": false
+    },
+    {
+      "from": "index.md",
+      "to": "DevOps/Kubernetes.md",
+      "type": "wikilink",
+      "broken": false
+    },
+    {
+      "from": "index.md",
+      "to": "DevOps/FluxCD.md",
+      "type": "wikilink",
+      "broken": false
+    },
+    {
+      "from": "index.md",
+      "to": "DevOps/ArgoCD.md",
+      "type": "wikilink",
+      "broken": false
+    },
+    {
+      "from": "index.md",
+      "to": "Programming/TypeScript.md",
+      "type": "wikilink",
+      "broken": false
+    },
+    {
+      "from": "index.md",
+      "to": "Programming/JavaScript.md",
+      "type": "wikilink",
+      "broken": false
+    },
+    {
+      "from": "index.md",
+      "to": "Programming/Patterns.md",
+      "type": "wikilink",
+      "broken": false
+    },
+    {
+      "from": "index.md",
+      "to": "Notes/Ideas.md",
+      "type": "wikilink",
+      "broken": false
+    },
+    {
+      "from": "broken-links.md",
+      "to": "NonExistentNote.md",
+      "type": "wikilink",
+      "broken": true
+    },
+    {
+      "from": "broken-links.md",
+      "to": "Missing/Deep/Path.md",
+      "type": "wikilink",
+      "broken": true
+    },
+    {
+      "from": "broken-links.md",
+      "to": "DevOps/GitOps.md",
+      "type": "wikilink",
+      "broken": false
+    },
+    {
+      "from": "Programming/TypeScript.md",
+      "to": "Programming/JavaScript.md",
+      "type": "markdown",
+      "broken": false
+    },
+    {
+      "from": "Programming/TypeScript.md",
+      "to": "Programming/Patterns.md",
+      "type": "markdown",
+      "broken": false
+    },
+    {
+      "from": "Programming/TypeScript.md",
+      "to": "DevOps/GitOps.md",
+      "type": "markdown",
+      "broken": false
+    },
+    {
+      "from": "Programming/Patterns.md",
+      "to": "Programming/TypeScript.md",
+      "type": "wikilink",
+      "broken": false
+    },
+    {
+      "from": "Programming/Patterns.md",
+      "to": "Programming/JavaScript.md",
+      "type": "wikilink",
+      "broken": false
+    },
+    {
+      "from": "Programming/Patterns.md",
+      "to": "DevOps/Kubernetes.md",
+      "type": "wikilink",
+      "broken": false
+    },
+    {
+      "from": "Programming/JavaScript.md",
+      "to": "Programming/TypeScript.md",
+      "type": "wikilink",
+      "broken": false
+    },
+    {
+      "from": "Programming/JavaScript.md",
+      "to": "Programming/Patterns.md",
+      "type": "wikilink",
+      "broken": false
+    },
+    {
+      "from": "Notes/Ideas.md",
+      "to": "Programming/TypeScript.md",
+      "type": "wikilink",
+      "broken": false
+    },
+    {
+      "from": "Notes/Ideas.md",
+      "to": "DevOps/FluxCD.md",
+      "type": "wikilink",
+      "broken": false
+    },
+    {
+      "from": "Notes/Ideas.md",
+      "to": "DevOps/GitOps.md",
+      "type": "embed",
+      "broken": false
+    },
+    {
+      "from": "Notes/Ideas.md",
+      "to": "DevOps/Kubernetes.md",
+      "type": "embed",
+      "broken": false
+    },
+    {
+      "from": "DevOps/Kubernetes.md",
+      "to": "DevOps/GitOps.md",
+      "type": "wikilink",
+      "broken": false
+    },
+    {
+      "from": "DevOps/Kubernetes.md",
+      "to": "DevOps/FluxCD.md",
+      "type": "wikilink",
+      "broken": false
+    },
+    {
+      "from": "DevOps/Kubernetes.md",
+      "to": "DevOps/ArgoCD.md",
+      "type": "wikilink",
+      "broken": false
+    },
+    {
+      "from": "DevOps/Kubernetes.md",
+      "to": "Programming/Patterns.md",
+      "type": "wikilink",
+      "broken": false
+    },
+    {
+      "from": "DevOps/GitOps.md",
+      "to": "DevOps/FluxCD.md",
+      "type": "wikilink",
+      "broken": false
+    },
+    {
+      "from": "DevOps/GitOps.md",
+      "to": "DevOps/ArgoCD.md",
+      "type": "wikilink",
+      "broken": false
+    },
+    {
+      "from": "DevOps/GitOps.md",
+      "to": "DevOps/Kubernetes.md",
+      "type": "wikilink",
+      "broken": false
+    },
+    {
+      "from": "DevOps/GitOps.md",
+      "to": "DevOps/Kubernetes.md",
+      "type": "wikilink",
+      "broken": false
+    },
+    {
+      "from": "DevOps/GitOps.md",
+      "to": "Programming/Patterns.md",
+      "type": "wikilink",
+      "broken": false
+    },
+    {
+      "from": "DevOps/FluxCD.md",
+      "to": "DevOps/Kubernetes.md",
+      "type": "wikilink",
+      "broken": false
+    },
+    {
+      "from": "DevOps/FluxCD.md",
+      "to": "DevOps/GitOps.md",
+      "type": "wikilink",
+      "broken": false
+    },
+    {
+      "from": "DevOps/FluxCD.md",
+      "to": "DevOps/ArgoCD.md",
+      "type": "wikilink",
+      "broken": false
+    },
+    {
+      "from": "DevOps/ArgoCD.md",
+      "to": "DevOps/Kubernetes.md",
+      "type": "wikilink",
+      "broken": false
+    },
+    {
+      "from": "DevOps/ArgoCD.md",
+      "to": "DevOps/GitOps.md",
+      "type": "wikilink",
+      "broken": false
+    },
+    {
+      "from": "DevOps/ArgoCD.md",
+      "to": "DevOps/FluxCD.md",
+      "type": "wikilink",
+      "broken": false
+    },
+    {
+      "from": "Notes/Daily/2024-01-15.md",
+      "to": "DevOps/GitOps.md",
+      "type": "wikilink",
+      "broken": false
+    },
+    {
+      "from": "Notes/Daily/2024-01-15.md",
+      "to": "DevOps/FluxCD.md",
+      "type": "wikilink",
+      "broken": false
+    },
+    {
+      "from": "Notes/Daily/2024-01-15.md",
+      "to": "DevOps/Kubernetes.md",
+      "type": "wikilink",
+      "broken": false
+    },
+    {
+      "from": "Notes/Daily/2024-01-15.md",
+      "to": "Programming/TypeScript.md",
+      "type": "wikilink",
+      "broken": false
+    },
+    {
+      "from": "Notes/Daily/2024-01-15.md",
+      "to": "DevOps/ArgoCD.md",
+      "type": "wikilink",
+      "broken": false
+    }
+  ]
+}
