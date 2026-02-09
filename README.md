@@ -44,9 +44,9 @@ npm run build
 
 ## Usage
 
-### With Claude Desktop
+### 1. Via .mcp.json (Recommended for Projects)
 
-Add to your Claude Desktop configuration (`~/Library/Application Support/Claude/claude_desktop_config.json`):
+Create a `.mcp.json` file in your project directory:
 
 ```json
 {
@@ -62,17 +62,98 @@ Add to your Claude Desktop configuration (`~/Library/Application Support/Claude/
 }
 ```
 
-### Standalone
+Then configure your MCP client to load this file. This approach keeps server configurations with your project.
+
+### 2. Via Claude CLI
+
+Use the Claude CLI to install directly:
+
+```bash
+# Build the project first
+npm run build
+
+# Add the MCP server via CLI
+claude mcp add vault-graph --transport stdio \
+  "node /path/to/vault-graph-mcp/dist/index.js"
+
+# With environment variable
+claude mcp add vault-graph --transport stdio \
+  --env VAULT_PATH=/path/to/your/obsidian/vault \
+  "node /path/to/vault-graph-mcp/dist/index.js"
+
+# List installed servers
+claude mcp list
+
+# Remove if needed
+claude mcp remove vault-graph
+```
+
+See [Claude CLI MCP documentation](https://code.claude.com/docs/en/mcp) for more details.
+
+### 3. With Claude Desktop (Global)
+
+Add to your Claude Desktop configuration:
+- **macOS**: `~/Library/Application Support/Claude/claude_desktop_config.json`
+- **Windows**: `%APPDATA%\Claude\claude_desktop_config.json`
+
+```json
+{
+  "mcpServers": {
+    "vault-graph": {
+      "command": "node",
+      "args": ["/path/to/vault-graph-mcp/dist/index.js"],
+      "env": {
+        "VAULT_PATH": "/path/to/your/obsidian/vault"
+      }
+    }
+  }
+}
+```
+
+### 4. With Gemini CLI
+
+Use Gemini's FastMCP integration:
+
+```bash
+# Install via FastMCP for Gemini CLI
+npm run build
+fastmcp install gemini-cli node /path/to/vault-graph-mcp/dist/index.js
+
+# Configure environment
+export VAULT_PATH=/path/to/your/obsidian/vault
+```
+
+See [Gemini CLI MCP documentation](https://geminicli.com/docs/tools/mcp-server/) for more details.
+
+### 5. Standalone
 
 ```bash
 VAULT_PATH=/path/to/vault npm start
 ```
 
-### Development
+### 6. Development
 
 ```bash
 VAULT_PATH=./test/vault npm run dev
 ```
+
+## MCP Support in Different AI Systems
+
+### ✅ Claude (Anthropic)
+- **Claude Desktop**: Full support via config file
+- **Claude CLI**: Full support with `claude mcp add` command
+- **Web**: Limited (via MCP Apps for select integrations)
+
+### ✅ Gemini (Google)
+- **Gemini CLI**: Full support via FastMCP integration
+- **Web**: Limited support (experimental)
+
+### ❌ Codex & Other OpenAI Services
+- OpenAI's Codex does not currently support MCP protocol
+- However, Xcode 26.3+ supports MCP servers for code agents
+- For OpenAI integration, consider using the OpenAI API directly via a custom wrapper
+
+**Note:** MCP is an open standard, so support continues to expand. Check your AI platform's documentation for the latest MCP capabilities.
 
 ## Configuration
 
