@@ -1,6 +1,30 @@
 # Vault Graph MCP Server
 
+[![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Node Version](https://img.shields.io/badge/node-%3E%3D18.0.0-brightgreen.svg)](package.json)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.3-blue.svg)](https://www.typescriptlang.org/)
+
+> 🧠 AI-powered knowledge graph navigation for Obsidian vaults
+
 An MCP (Model Context Protocol) server for Obsidian vault graph navigation and ranking. Provides AI agents with structured access to your knowledge graph.
+
+## Why Vault Graph MCP?
+
+**For AI Agents & Personal Knowledge Management:**
+
+- 🤖 **Give AI agents context-aware access** to your Obsidian vault without exposing raw file contents
+- 🔗 **Discover connections you didn't know existed** through 2-hop relationship analysis
+- 🎯 **Smart recommendations** based on graph structure, not just keyword matching
+- 📊 **Identify knowledge hubs** to understand which concepts are central to your thinking
+- 🧭 **Navigate semantically** using tag overlap and shared neighbor relationships
+- ⚡ **Fast & cached** - millisecond-level queries even on large vaults (1000+ notes)
+
+**Use Cases:**
+- Ask Claude "What should I read next after this note on Kubernetes?"
+- Find thematically related notes even when not directly linked
+- Discover central concepts and knowledge clusters in your vault
+- Get AI-powered note recommendations based on graph topology
+- Explore your knowledge graph through natural language queries
 
 ## Features
 

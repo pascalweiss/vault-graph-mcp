@@ -16,13 +16,25 @@
     "format": "prettier --write \"src/**/*.ts\"",
     "test": "vitest run",
     "test:watch": "vitest",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build"
   },
   "keywords": [
     "mcp",
+    "model-context-protocol",
     "obsidian",
     "graph",
-    "knowledge-base"
+    "knowledge-graph",
+    "knowledge-base",
+    "pkm",
+    "personal-knowledge-management",
+    "ai",
+    "claude",
+    "graph-navigation",
+    "note-taking",
+    "zettelkasten",
+    "ranking",
+    "recommendations"
   ],
   "author": "Pascal Weiß",
   "license": "MIT",
