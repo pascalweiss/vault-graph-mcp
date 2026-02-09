@@ -24,7 +24,7 @@
     "graph",
     "knowledge-base"
   ],
-  "author": "",
+  "author": "Pascal Weiß",
   "license": "MIT",
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.0.0",

@@ -8,6 +8,10 @@ dist/
 .mcp-cache/
 *.tsbuildinfo
 
+# Test caches
+test/.test-cache*/
+test/**/.mcp-cache/
+
 # IDE
 .vscode/
 .idea/
