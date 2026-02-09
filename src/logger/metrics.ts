@@ -5,7 +5,7 @@
  * Can be exposed via MCP resource for external collection.
  */
 
-import { createLogger } from './index.js';
+import { createLogger, ComponentLogger } from './index.js';
 
 // ============================================================================
 // Types
@@ -36,7 +36,14 @@ class MetricsCollector {
   private startTime: number = Date.now();
   private operations: Map<string, MetricValue> = new Map();
   private counters: Map<string, number> = new Map();
-  private log = createLogger('metrics');
+  private _log?: ComponentLogger;
+
+  private get log(): ComponentLogger {
+    if (!this._log) {
+      this._log = createLogger('metrics');
+    }
+    return this._log;
+  }
 
   /**
    * Record a timed operation
