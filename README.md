@@ -44,9 +44,9 @@ npm run build
 
 ## Usage
 
-### 1. Via .mcp.json (Recommended for Projects)
+### 1. Via .mcp.json (Claude Code Projects)
 
-Create a `.mcp.json` file in your project directory:
+Create a `.mcp.json` file in your project root. Claude Code automatically loads this file when starting in the directory:
 
 ```json
 {
@@ -62,7 +62,7 @@ Create a `.mcp.json` file in your project directory:
 }
 ```
 
-Then configure your MCP client to load this file. This approach keeps server configurations with your project.
+> **Note:** `.mcp.json` is currently only supported by Claude Code. Gemini CLI uses `.gemini/settings.json` and Codex CLI uses `.codex/config.toml` for project-level configuration (see sections below).
 
 ### 2. Via Claude CLI
 
@@ -73,13 +73,9 @@ Use the Claude CLI to install directly:
 npm run build
 
 # Add the MCP server via CLI
-claude mcp add vault-graph --transport stdio \
-  "node /path/to/vault-graph-mcp/dist/index.js"
-
-# With environment variable
-claude mcp add vault-graph --transport stdio \
+claude mcp add --transport stdio \
   --env VAULT_PATH=/path/to/your/obsidian/vault \
-  "node /path/to/vault-graph-mcp/dist/index.js"
+  vault-graph -- node /path/to/vault-graph-mcp/dist/index.js
 
 # List installed servers
 claude mcp list
@@ -87,6 +83,8 @@ claude mcp list
 # Remove if needed
 claude mcp remove vault-graph
 ```
+
+> **Note:** All options (`--transport`, `--env`, `--scope`) must come **before** the server name. The `--` separates the server name from the command and arguments.
 
 See [Claude CLI MCP documentation](https://code.claude.com/docs/en/mcp) for more details.
 
@@ -112,26 +110,59 @@ Add to your Claude Desktop configuration:
 
 ### 4. With Gemini CLI
 
-Use Gemini's FastMCP integration:
+Add to your Gemini CLI settings at `~/.gemini/settings.json`:
+
+```json
+{
+  "mcpServers": {
+    "vault-graph": {
+      "command": "node",
+      "args": ["/path/to/vault-graph-mcp/dist/index.js"],
+      "env": {
+        "VAULT_PATH": "/path/to/your/obsidian/vault"
+      }
+    }
+  }
+}
+```
+
+Or use the CLI:
 
 ```bash
-# Install via FastMCP for Gemini CLI
-npm run build
-fastmcp install gemini-cli node /path/to/vault-graph-mcp/dist/index.js
-
-# Configure environment
-export VAULT_PATH=/path/to/your/obsidian/vault
+gemini mcp add vault-graph -- node /path/to/vault-graph-mcp/dist/index.js
 ```
 
 See [Gemini CLI MCP documentation](https://geminicli.com/docs/tools/mcp-server/) for more details.
 
-### 5. Standalone
+### 5. With Codex CLI (OpenAI)
+
+Add to your Codex configuration at `~/.codex/config.toml`:
+
+```toml
+[mcp_servers.vault-graph]
+command = "node"
+args = ["/path/to/vault-graph-mcp/dist/index.js"]
+
+[mcp_servers.vault-graph.env]
+VAULT_PATH = "/path/to/your/obsidian/vault"
+```
+
+Or use the CLI:
+
+```bash
+codex mcp add vault-graph --env VAULT_PATH=/path/to/your/obsidian/vault \
+  -- node /path/to/vault-graph-mcp/dist/index.js
+```
+
+See [Codex MCP documentation](https://developers.openai.com/codex/mcp) for more details.
+
+### 6. Standalone
 
 ```bash
 VAULT_PATH=/path/to/vault npm start
 ```
 
-### 6. Development
+### 7. Development
 
 ```bash
 VAULT_PATH=./test/vault npm run dev
@@ -141,17 +172,13 @@ VAULT_PATH=./test/vault npm run dev
 
 ### ✅ Claude (Anthropic)
 - **Claude Desktop**: Full support via config file
-- **Claude CLI**: Full support with `claude mcp add` command
-- **Web**: Limited (via MCP Apps for select integrations)
+- **Claude Code**: Full support with `claude mcp add` command and `.mcp.json`
 
 ### ✅ Gemini (Google)
-- **Gemini CLI**: Full support via FastMCP integration
-- **Web**: Limited support (experimental)
+- **Gemini CLI**: Full support via `settings.json` or `gemini mcp add` command
 
-### ❌ Codex & Other OpenAI Services
-- OpenAI's Codex does not currently support MCP protocol
-- However, Xcode 26.3+ supports MCP servers for code agents
-- For OpenAI integration, consider using the OpenAI API directly via a custom wrapper
+### ✅ Codex (OpenAI)
+- **Codex CLI**: Full support via `config.toml` or `codex mcp add` command
 
 **Note:** MCP is an open standard, so support continues to expand. Check your AI platform's documentation for the latest MCP capabilities.
 
