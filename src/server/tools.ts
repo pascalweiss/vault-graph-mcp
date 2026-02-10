@@ -104,6 +104,15 @@ export interface SearchResult {
   count: number;
 }
 
+export interface IsolatedNodesResult {
+  nodes: Array<{
+    id: string;
+    title: string;
+    tags: string[];
+  }>;
+  count: number;
+}
+
 // ============================================================================
 // Tool Handlers
 // ============================================================================
@@ -314,6 +323,24 @@ export class ToolHandlers {
       inNeighbors: Array.from(this.graph.getNeighbors(node, 'in')),
     };
   }
+
+  /**
+   * Get isolated (orphan) nodes with no connections
+   */
+  getIsolatedNodes(): IsolatedNodesResult {
+    log.debug('Getting isolated nodes', { event: 'tool_call', tool: 'get_isolated_nodes' });
+
+    const isolatedNodes = this.graph.getIsolatedNodes();
+
+    return {
+      nodes: isolatedNodes.map((node) => ({
+        id: node.id,
+        title: node.title,
+        tags: node.tags,
+      })),
+      count: isolatedNodes.length,
+    };
+  }
 }
 
 // ============================================================================
@@ -471,6 +498,14 @@ export const TOOL_DEFINITIONS = [
         },
       },
       required: ['node'],
+    },
+  },
+  {
+    name: 'graph_isolated_nodes',
+    description: 'Find all isolated (orphan) nodes that have no incoming or outgoing connections. Useful for finding unlinked notes that should be connected to the vault graph.',
+    inputSchema: {
+      type: 'object' as const,
+      properties: {},
     },
   },
 ];

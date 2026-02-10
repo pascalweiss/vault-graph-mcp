@@ -274,7 +274,7 @@ describe('parseResourceUri', () => {
 
 describe('Tool and Resource Definitions', () => {
   it('should have correct tool definitions', () => {
-    expect(TOOL_DEFINITIONS.length).toBe(7);
+    expect(TOOL_DEFINITIONS.length).toBe(8);
 
     const toolNames = TOOL_DEFINITIONS.map((t) => t.name);
     expect(toolNames).toContain('graph_build_index');
@@ -284,6 +284,7 @@ describe('Tool and Resource Definitions', () => {
     expect(toolNames).toContain('graph_hubs');
     expect(toolNames).toContain('graph_search');
     expect(toolNames).toContain('graph_get_node');
+    expect(toolNames).toContain('graph_isolated_nodes');
   });
 
   it('should have correct resource templates', () => {

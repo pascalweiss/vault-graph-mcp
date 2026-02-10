@@ -44,12 +44,31 @@ export class VaultGraphServer {
       {
         name: 'vault-graph-mcp',
         version: '1.0.0',
+        title: 'Vault Graph MCP',
+        description:
+          'MCP server for navigating and analyzing an Obsidian vault as a graph. ' +
+          'Indexes markdown files and their [[wiki-links]] to build a knowledge graph, ' +
+          'then exposes tools for neighbor lookup, relevance ranking, hub detection, ' +
+          'and search.',
+        websiteUrl: 'https://github.com/pascalweiss/vault-graph-mcp',
       },
       {
         capabilities: {
           tools: {},
           resources: {},
         },
+        instructions:
+          'This server indexes an Obsidian vault and exposes its link structure as a graph. ' +
+          'Nodes are markdown files identified by their relative path (e.g. "DevOps/GitOps.md"). ' +
+          'Edges are [[wiki-links]] between files.\n\n' +
+          'Recommended workflow:\n' +
+          '1. The index is built automatically on startup. Use graph_build_index only if you suspect the vault has changed.\n' +
+          '2. Use graph_search to find notes by title or tags when you don\'t know the exact path.\n' +
+          '3. Use graph_get_node to inspect a specific note and its connections.\n' +
+          '4. Use graph_get_neighbors or graph_get_neighbors_ranked to explore direct links from a note.\n' +
+          '5. Use graph_related to discover indirect (2-hop) connections.\n' +
+          '6. Use graph_hubs to find the most central notes in the vault.\n' +
+          '7. Use graph_isolated_nodes to find orphaned notes that need linking.',
       }
     );
 
@@ -272,6 +291,9 @@ export class VaultGraphServer {
         return this.toolHandlers.getNode({
           node: args.node as string,
         });
+
+      case 'graph_isolated_nodes':
+        return this.toolHandlers.getIsolatedNodes();
 
       default:
         throw new Error(`Unknown tool: ${name}`);
