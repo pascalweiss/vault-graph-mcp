@@ -6,7 +6,7 @@
  * An MCP server for Obsidian vault graph navigation and ranking.
  */
 
-import { loadConfig, type Config } from './config.js';
+import { loadConfig, type PartialConfig } from './config.js';
 import { initLogger, createLogger } from './logger/index.js';
 import { createServer } from './server/index.js';
 
@@ -15,17 +15,15 @@ import { createServer } from './server/index.js';
 // ============================================================================
 
 async function main(): Promise<void> {
-  let config: Config;
+  let config: PartialConfig;
 
   try {
-    // Load configuration
+    // Load configuration (vaultPath may be undefined — resolved later from MCP roots)
     config = loadConfig();
   } catch (error) {
     // Can't use logger yet since we don't have config
     const message = error instanceof Error ? error.message : String(error);
     process.stderr.write(`Configuration error: ${message}\n`);
-    process.stderr.write('\nUsage: Set VAULT_PATH environment variable to your Obsidian vault\n');
-    process.stderr.write('  Example: VAULT_PATH=/path/to/vault vault-graph-mcp\n');
     process.exit(1);
   }
 
@@ -35,11 +33,11 @@ async function main(): Promise<void> {
     jsonFormat: config.jsonLogs,
   });
 
-  const log = createLogger('main', { vault: config.vaultPath });
+  const log = createLogger('main', { vault: config.vaultPath ?? 'auto-detect' });
 
   log.info('Starting Vault Graph MCP Server', {
     event: 'startup',
-    vaultPath: config.vaultPath,
+    vaultPath: config.vaultPath ?? 'auto-detect from MCP roots',
     logLevel: config.logLevel,
   });
 

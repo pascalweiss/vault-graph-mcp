@@ -16,7 +16,8 @@ import {
   McpError,
 } from '@modelcontextprotocol/sdk/types.js';
 
-import type { Config } from '../config.js';
+import { fileURLToPath } from 'node:url';
+import { validateVaultPath, type Config, type PartialConfig } from '../config.js';
 import { createGraphBuilder, VaultGraphIndex } from '../graph/index.js';
 import { createRankingEngine, RankingEngine } from '../ranking/index.js';
 import { ToolHandlers, TOOL_DEFINITIONS } from './tools.js';
@@ -31,14 +32,22 @@ const log = createLogger('mcp.server');
 
 export class VaultGraphServer {
   private server: Server;
-  private config: Config;
+  private config: PartialConfig;
   private graph!: VaultGraphIndex;
   private ranking!: RankingEngine;
   private toolHandlers!: ToolHandlers;
   private resourceHandlers!: ResourceHandlers;
+  private graphReady: Promise<void>;
+  private resolveGraphReady!: () => void;
+  private rejectGraphReady!: (error: Error) => void;
 
-  constructor(config: Config) {
+  constructor(config: PartialConfig) {
     this.config = config;
+
+    this.graphReady = new Promise<void>((resolve, reject) => {
+      this.resolveGraphReady = resolve;
+      this.rejectGraphReady = reject;
+    });
 
     this.server = new Server(
       {
@@ -76,39 +85,99 @@ export class VaultGraphServer {
   }
 
   /**
-   * Initialize the graph and start the server
+   * Connect transport, resolve vault path, build graph, then mark ready
    */
   async start(): Promise<void> {
-    log.info('Initializing vault graph', {
-      event: 'init_start',
-      vault: this.config.vaultPath,
-    });
-
-    // Build initial graph
-    const builder = createGraphBuilder(this.config.vaultPath, {
-      includeGlobs: this.config.includeGlobs,
-      excludeGlobs: this.config.excludeGlobs,
-      cacheDir: this.config.cacheDir,
-    });
-
-    this.graph = await builder.build();
-    this.ranking = createRankingEngine(this.graph);
-
-    // Initialize handlers
-    this.toolHandlers = new ToolHandlers(this.graph, builder, this.ranking);
-    this.resourceHandlers = new ResourceHandlers(this.graph);
-
-    log.info('Graph initialized', {
-      event: 'init_complete',
-      nodeCount: this.graph.stats.nodeCount,
-      edgeCount: this.graph.stats.edgeCount,
-    });
-
-    // Start server
+    // Connect transport first so MCP handshake can proceed
     const transport = new StdioServerTransport();
-    await this.server.connect(transport);
 
-    log.info('MCP server started', { event: 'server_start' });
+    this.server.oninitialized = async () => {
+      try {
+        const vaultPath = await this.resolveVaultPath();
+        this.config = { ...this.config, vaultPath } as Config;
+
+        log.info('Initializing vault graph', {
+          event: 'init_start',
+          vault: vaultPath,
+        });
+
+        const builder = createGraphBuilder(vaultPath, {
+          includeGlobs: this.config.includeGlobs,
+          excludeGlobs: this.config.excludeGlobs,
+          cacheDir: this.config.cacheDir,
+        });
+
+        this.graph = await builder.build();
+        this.ranking = createRankingEngine(this.graph);
+        this.toolHandlers = new ToolHandlers(this.graph, builder, this.ranking);
+        this.resourceHandlers = new ResourceHandlers(this.graph);
+
+        log.info('Graph initialized', {
+          event: 'init_complete',
+          nodeCount: this.graph.stats.nodeCount,
+          edgeCount: this.graph.stats.edgeCount,
+        });
+
+        this.resolveGraphReady();
+      } catch (error) {
+        const err = error instanceof Error ? error : new Error(String(error));
+        log.error('Failed to initialize graph', { event: 'init_error', error: err.message });
+        this.rejectGraphReady(err);
+      }
+    };
+
+    await this.server.connect(transport);
+    log.info('MCP server connected, waiting for initialization', { event: 'server_connected' });
+
+    await this.graphReady;
+    log.info('MCP server ready', { event: 'server_ready' });
+  }
+
+  /**
+   * Resolve vault path from config or MCP client roots
+   */
+  private async resolveVaultPath(): Promise<string> {
+    // Explicit config takes priority
+    if (this.config.vaultPath) {
+      return this.config.vaultPath;
+    }
+
+    // Check if client supports roots
+    const capabilities = this.server.getClientCapabilities();
+    if (!capabilities?.roots) {
+      throw new Error(
+        'No VAULT_PATH configured and the MCP client does not support roots.\n' +
+        'Either set the VAULT_PATH environment variable or use an MCP client that provides roots.'
+      );
+    }
+
+    const { roots } = await this.server.listRoots();
+
+    if (roots.length === 0) {
+      throw new Error(
+        'No VAULT_PATH configured and the MCP client reported no roots.\n' +
+        'Set the VAULT_PATH environment variable to your Obsidian vault path.'
+      );
+    }
+
+    // Find the first file:// root
+    const fileRoot = roots.find((r) => r.uri.startsWith('file://'));
+    if (!fileRoot) {
+      throw new Error(
+        'No VAULT_PATH configured and no file:// roots found from the MCP client.\n' +
+        'Set the VAULT_PATH environment variable to your Obsidian vault path.'
+      );
+    }
+
+    const rootPath = fileURLToPath(fileRoot.uri);
+    log.info('Auto-detected vault path from MCP roots', {
+      event: 'vault_auto_detect',
+      uri: fileRoot.uri,
+      path: rootPath,
+      rootName: fileRoot.name,
+    });
+
+    return validateVaultPath(rootPath);
   }
 
   /**
@@ -122,6 +191,7 @@ export class VaultGraphServer {
 
     // Call tool
     this.server.setRequestHandler(CallToolRequestSchema, async (request) => {
+      await this.graphReady;
       const { name, arguments: args } = request.params;
 
       try {
@@ -148,7 +218,8 @@ export class VaultGraphServer {
     });
 
     // List resources
-    this.server.setRequestHandler(ListResourcesRequestSchema, () => {
+    this.server.setRequestHandler(ListResourcesRequestSchema, async () => {
+      await this.graphReady;
       const nodes = this.resourceHandlers.listNodes();
       return {
         resources: [
@@ -176,7 +247,8 @@ export class VaultGraphServer {
     });
 
     // Read resource
-    this.server.setRequestHandler(ReadResourceRequestSchema, (request) => {
+    this.server.setRequestHandler(ReadResourceRequestSchema, async (request) => {
+      await this.graphReady;
       const { uri } = request.params;
 
       try {
@@ -231,7 +303,7 @@ export class VaultGraphServer {
         });
         // Update handlers with new graph
         if (result.success) {
-          const builder = createGraphBuilder(this.config.vaultPath, {
+          const builder = createGraphBuilder(this.config.vaultPath!, {
             includeGlobs: this.config.includeGlobs,
             excludeGlobs: this.config.excludeGlobs,
             cacheDir: this.config.cacheDir,
@@ -356,6 +428,6 @@ export class VaultGraphServer {
 // Factory Function
 // ============================================================================
 
-export function createServer(config: Config): VaultGraphServer {
+export function createServer(config: PartialConfig): VaultGraphServer {
   return new VaultGraphServer(config);
 }

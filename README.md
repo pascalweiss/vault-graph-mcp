@@ -46,7 +46,22 @@ npm run build
 
 ### 1. Via .mcp.json (Claude Code Projects)
 
-Create a `.mcp.json` file in your project root. Claude Code automatically loads this file when starting in the directory:
+Create a `.mcp.json` file in your project root. Claude Code automatically loads this file when starting in the directory.
+
+**If your working directory is your Obsidian vault**, no `VAULT_PATH` is needed — the server auto-detects it from MCP roots:
+
+```json
+{
+  "mcpServers": {
+    "vault-graph": {
+      "command": "node",
+      "args": ["/path/to/vault-graph-mcp/dist/index.js"]
+    }
+  }
+}
+```
+
+**If your vault is elsewhere**, set `VAULT_PATH` explicitly:
 
 ```json
 {
@@ -184,9 +199,22 @@ VAULT_PATH=./test/vault npm run dev
 
 ## Configuration
 
+### Vault Path Resolution
+
+`VAULT_PATH` is optional. The server resolves the vault path in this order:
+
+1. **`VAULT_PATH` environment variable** — if set, used directly (backwards compatible)
+2. **MCP client roots** — if the client supports [roots](https://modelcontextprotocol.io/docs/concepts/roots), the server uses the first `file://` root as the vault path
+
+This means MCP clients like Claude Code, which expose the working directory as a root, work with zero configuration when launched from inside an Obsidian vault.
+
+If neither source provides a vault path, the server exits with a descriptive error.
+
+### Environment Variables
+
 | Environment Variable | Description | Default |
 |---------------------|-------------|---------|
-| `VAULT_PATH` | Path to Obsidian vault (required) | - |
+| `VAULT_PATH` | Path to Obsidian vault (auto-detected from MCP roots if omitted) | - |
 | `VAULT_GRAPH_INCLUDE_GLOBS` | Comma-separated include patterns | `**/*.md` |
 | `VAULT_GRAPH_EXCLUDE_GLOBS` | Comma-separated exclude patterns | `.obsidian/**,.trash/**` |
 | `VAULT_GRAPH_CACHE_DIR` | Cache directory (relative to vault) | `.mcp-cache` |

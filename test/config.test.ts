@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { loadConfig, getDefaultConfig } from '../src/config.js';
+import { loadConfig, getDefaultConfig, validateVaultPath } from '../src/config.js';
 import * as path from 'node:path';
 
 const TEST_VAULT_PATH = path.join(process.cwd(), 'test/vault');
@@ -28,11 +28,12 @@ describe('Config', () => {
       expect(config.logLevel).toBe('info');
     });
 
-    it('should throw error when vault path is missing', () => {
+    it('should succeed with vaultPath undefined when not provided', () => {
       delete process.env.VAULT_PATH;
       delete process.env.VAULT_GRAPH_VAULT_PATH;
 
-      expect(() => loadConfig()).toThrow('Invalid configuration');
+      const config = loadConfig();
+      expect(config.vaultPath).toBeUndefined();
     });
 
     it('should throw error when vault path does not exist', () => {
@@ -81,6 +82,22 @@ describe('Config', () => {
       expect(defaults.cacheDir).toBe('.mcp-cache');
       expect(defaults.logLevel).toBe('info');
       expect(defaults.jsonLogs).toBe(true);
+    });
+  });
+
+  describe('validateVaultPath', () => {
+    it('should resolve and return a valid vault path', () => {
+      const result = validateVaultPath(TEST_VAULT_PATH);
+      expect(result).toBe(TEST_VAULT_PATH);
+    });
+
+    it('should throw when path does not exist', () => {
+      expect(() => validateVaultPath('/nonexistent/path')).toThrow('Vault path does not exist');
+    });
+
+    it('should throw when path is not a directory', () => {
+      const filePath = path.join(TEST_VAULT_PATH, 'index.md');
+      expect(() => validateVaultPath(filePath)).toThrow('Vault path is not a directory');
     });
   });
 });

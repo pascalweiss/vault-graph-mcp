@@ -11,8 +11,8 @@ import * as path from 'node:path';
 // ============================================================================
 
 const ConfigSchema = z.object({
-  /** Path to the Obsidian vault */
-  vaultPath: z.string().min(1, 'Vault path is required'),
+  /** Path to the Obsidian vault (optional — auto-detected from MCP roots if omitted) */
+  vaultPath: z.string().min(1).optional(),
 
   /** Glob patterns to include */
   includeGlobs: z.array(z.string()).default(['**/*.md']),
@@ -30,7 +30,11 @@ const ConfigSchema = z.object({
   jsonLogs: z.boolean().default(true),
 });
 
-export type Config = z.infer<typeof ConfigSchema>;
+/** Config with vaultPath resolved (guaranteed present) */
+export type Config = z.infer<typeof ConfigSchema> & { vaultPath: string };
+
+/** Config before vault path resolution (vaultPath may be undefined) */
+export type PartialConfig = z.infer<typeof ConfigSchema>;
 
 // ============================================================================
 // Environment Variable Mapping
@@ -94,7 +98,7 @@ function loadFromFile(filePath: string): Partial<Config> {
 // Validation
 // ============================================================================
 
-function validateVaultPath(vaultPath: string): string {
+export function validateVaultPath(vaultPath: string): string {
   const resolved = path.resolve(vaultPath);
 
   if (!fs.existsSync(resolved)) {
@@ -120,7 +124,7 @@ export interface LoadConfigOptions {
   configFile?: string;
 }
 
-export function loadConfig(options: LoadConfigOptions = {}): Config {
+export function loadConfig(options: LoadConfigOptions = {}): PartialConfig {
   // Load from file if specified
   const fileConfig = options.configFile ? loadFromFile(options.configFile) : {};
 
@@ -144,8 +148,10 @@ export function loadConfig(options: LoadConfigOptions = {}): Config {
 
   const config = result.data;
 
-  // Validate and resolve vault path
-  config.vaultPath = validateVaultPath(config.vaultPath);
+  // Validate and resolve vault path if provided
+  if (config.vaultPath) {
+    config.vaultPath = validateVaultPath(config.vaultPath);
+  }
 
   return config;
 }
