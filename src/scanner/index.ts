@@ -107,6 +107,19 @@ export class VaultScanner {
       duration_ms: durationMs,
     });
 
+    // A scan that matches nothing is almost always a misconfigured path rather than an
+    // empty vault, and it is otherwise invisible: the empty result is cached and the
+    // empty cache then validates against the next empty scan, so the server serves an
+    // empty graph indefinitely. Say so once per scan instead.
+    if (uniqueFiles.length === 0) {
+      this.log.warn('Vault scan matched no files', {
+        event: 'scan_empty',
+        vaultPath: this.vaultPath,
+        includeGlobs: this.options.includeGlobs,
+        excludeGlobs: this.options.excludeGlobs,
+      });
+    }
+
     return {
       files: uniqueFiles,
       scannedAt: Date.now(),

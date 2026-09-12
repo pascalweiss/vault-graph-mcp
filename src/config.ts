@@ -110,7 +110,12 @@ export function validateVaultPath(vaultPath: string): string {
     throw new Error(`Vault path is not a directory: ${resolved}`);
   }
 
-  return resolved;
+  // Resolve symlinks, because the scanner globs with this path as `cwd` and glob does
+  // not traverse a symlinked root: a vault reached through a symlink scans as zero
+  // files, and an empty scan plus an empty cache then validate each other as fresh, so
+  // the server keeps serving an empty graph and never reports anything wrong. Note that
+  // path.resolve() only normalises the string and does not read the filesystem.
+  return fs.realpathSync(resolved);
 }
 
 // ============================================================================

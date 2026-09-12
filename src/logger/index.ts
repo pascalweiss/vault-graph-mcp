@@ -61,7 +61,14 @@ function createBaseLogger(options: CreateLoggerOptions): winston.Logger {
   return winston.createLogger({
     level,
     format: winston.format.combine(...formats),
-    transports: [new winston.transports.Console()],
+    // Every level goes to stderr. This server speaks MCP over stdio, so stdout carries
+    // the JSON-RPC frames and nothing else; winston's Console transport would otherwise
+    // write info and debug to stdout and interleave log lines with the protocol.
+    transports: [
+      new winston.transports.Console({
+        stderrLevels: ['error', 'warn', 'info', 'debug'],
+      }),
+    ],
   });
 }
 

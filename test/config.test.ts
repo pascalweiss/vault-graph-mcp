@@ -1,6 +1,8 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { loadConfig, getDefaultConfig, validateVaultPath } from '../src/config.js';
 import * as path from 'node:path';
+import * as fs from 'node:fs';
+import * as os from 'node:os';
 
 const TEST_VAULT_PATH = path.join(process.cwd(), 'test/vault');
 
@@ -98,6 +100,19 @@ describe('Config', () => {
     it('should throw when path is not a directory', () => {
       const filePath = path.join(TEST_VAULT_PATH, 'index.md');
       expect(() => validateVaultPath(filePath)).toThrow('Vault path is not a directory');
+    });
+
+    it('should resolve a symlinked vault to its real path', () => {
+      // glob does not traverse a symlinked `cwd`, so a vault handed over as a symlink
+      // scans as empty unless the path is resolved here first.
+      const linkPath = path.join(os.tmpdir(), `vault-graph-symlink-test-${process.pid}`);
+      fs.symlinkSync(TEST_VAULT_PATH, linkPath, 'dir');
+
+      try {
+        expect(validateVaultPath(linkPath)).toBe(fs.realpathSync(TEST_VAULT_PATH));
+      } finally {
+        fs.unlinkSync(linkPath);
+      }
     });
   });
 });
