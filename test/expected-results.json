@@ -1,0 +1,58 @@
+{
+  "description": "Expected results for test vault verification",
+  "vault_stats": {
+    "total_files": 12,
+    "total_nodes": 12,
+    "broken_links": 2,
+    "isolated_nodes": 1
+  },
+  "nodes": [
+    { "id": "index.md", "title": "index", "expected_out_degree": 8 },
+    { "id": "DevOps/GitOps.md", "title": "GitOps", "expected_out_degree": 5 },
+    { "id": "DevOps/FluxCD.md", "title": "FluxCD", "expected_out_degree": 3 },
+    { "id": "DevOps/ArgoCD.md", "title": "ArgoCD", "expected_out_degree": 3 },
+    { "id": "DevOps/Kubernetes.md", "title": "Kubernetes", "expected_out_degree": 4 },
+    { "id": "Programming/TypeScript.md", "title": "TypeScript", "expected_out_degree": 3 },
+    { "id": "Programming/JavaScript.md", "title": "JavaScript", "expected_out_degree": 2 },
+    { "id": "Programming/Patterns.md", "title": "Patterns", "expected_out_degree": 3 },
+    { "id": "Notes/Ideas.md", "title": "Ideas", "expected_out_degree": 4 },
+    { "id": "Notes/Daily/2024-01-15.md", "title": "2024-01-15", "expected_out_degree": 5 },
+    { "id": "Orphans/Isolated.md", "title": "Isolated", "expected_out_degree": 0 },
+    { "id": "broken-links.md", "title": "broken-links", "expected_out_degree": 3 }
+  ],
+  "expected_edges_sample": [
+    { "from": "index.md", "to": "DevOps/GitOps.md", "type": "wikilink" },
+    { "from": "DevOps/GitOps.md", "to": "DevOps/FluxCD.md", "type": "wikilink" },
+    { "from": "Notes/Ideas.md", "to": "DevOps/GitOps.md", "type": "embed" },
+    { "from": "Programming/TypeScript.md", "to": "Programming/JavaScript.md", "type": "markdown" }
+  ],
+  "broken_links": [
+    { "from": "broken-links.md", "to": "NonExistentNote" },
+    { "from": "broken-links.md", "to": "Missing/Deep/Path" }
+  ],
+  "hub_nodes": [
+    "DevOps/Kubernetes.md",
+    "DevOps/GitOps.md",
+    "index.md"
+  ],
+  "ranking_tests": [
+    {
+      "description": "Neighbors of GitOps should rank FluxCD and ArgoCD high due to shared neighbors and tags",
+      "source": "DevOps/GitOps.md",
+      "expected_top_3": ["DevOps/FluxCD.md", "DevOps/ArgoCD.md", "DevOps/Kubernetes.md"]
+    },
+    {
+      "description": "TypeScript and JavaScript should have high score due to tag overlap",
+      "source": "Programming/TypeScript.md",
+      "expected_high_score": "Programming/JavaScript.md"
+    }
+  ],
+  "code_block_ignored_links": [
+    "NotARealLink",
+    "AnotherFakeLink"
+  ],
+  "tag_extraction": {
+    "DevOps/GitOps.md": ["devops", "gitops", "automation"],
+    "Programming/TypeScript.md": ["programming", "typescript", "javascript", "web", "typed"]
+  }
+}
